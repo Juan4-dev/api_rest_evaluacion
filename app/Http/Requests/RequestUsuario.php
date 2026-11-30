@@ -14,60 +14,58 @@ class RequestUsuario extends FormRequest
 
     public function rules(): array
     {
-        $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
-        $usuarioId = $this->route('usuario') ?? $this->route('id');
+        $id = (int) $this->route('id');
 
         return [
-            'rol_id' => [
-                $isUpdate ? 'sometimes' : 'required',
+            'role_id' => [
+                'required',
                 'integer',
                 'exists:roles,id'
             ],
+
             'name' => [
-                $isUpdate ? 'sometimes' : 'required',
+                'required',
                 'string',
-                'max:150'
+                'max:255'
             ],
+
             'email' => [
-                $isUpdate ? 'sometimes' : 'required',
+                'required',
                 'email',
-                'max:150',
-                Rule::unique('usuarios', 'email')->ignore($usuarioId, 'id')
+                'max:255',
+                Rule::unique('users', 'email')->ignore($id)
             ],
+
             'password' => [
-                $isUpdate ? 'sometimes' : 'required',
+                $this->isMethod('POST') ? 'required' : 'sometimes',
+                'required',
                 'string',
-                'min:8'
+                'min:8',
+                'max:72'
             ],
         ];
     }
-
 
     public function messages(): array
     {
         return [
-            'rol_id.required' => 'El rol es obligatorio.',
-            'rol_id.integer' => 'El rol debe ser un número entero.',
-            'rol_id.exists' => 'El rol seleccionado no existe en el sistema.',
+            'role_id.required' => 'El rol es obligatorio.',
+            'role_id.integer' => 'El ID del rol debe ser un número entero.',
+            'role_id.exists' => 'El rol seleccionado no existe.',
 
-            'name.required' => 'El nombre es obligatorio.',
-            'name.string' => 'El nombre debe ser texto.',
-            'name.max' => 'El nombre no puede exceder los 150 caracteres.',
+            'name.required' => 'El nombre del usuario es obligatorio.',
+            'name.string' => 'El nombre debe ser una cadena de texto.',
+            'name.max' => 'El nombre no puede superar los 255 caracteres.',
 
             'email.required' => 'El correo electrónico es obligatorio.',
-            'email.email' => 'Debe proporcionar un correo electrónico válido.',
-            'email.max' => 'El correo electrónico no puede exceder los 150 caracteres.',
-            'email.unique' => 'Este correo electrónico ya está registrado.',
+            'email.email' => 'Debe ingresar un correo electrónico válido.',
+            'email.max' => 'El correo no puede superar los 255 caracteres.',
+            'email.unique' => 'El correo electrónico ya está registrado.',
 
             'password.required' => 'La contraseña es obligatoria.',
-            'password.string' => 'La contraseña debe ser texto.',
-            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
-
+            'password.string' => 'La contraseña debe ser una cadena de texto.',
+            'password.min' => 'La contraseña debe tener mínimo 8 caracteres.',
+            'password.max' => 'La contraseña no puede superar los 72 caracteres.',
         ];
     }
 }
-
-
-
-//rol_id
-//name, email, email_verified_at, password y remebmer token

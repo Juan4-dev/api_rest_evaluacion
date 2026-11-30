@@ -11,34 +11,42 @@ class RequestRol extends FormRequest
     {
         return true;
     }
+
     public function rules(): array
     {
-        $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
-        $rolId = $this->route('rol') ?? $this->route('id'); 
+        $required = $this->isMethod('POST')
+            ? 'required'
+            : 'sometimes';
+
+        $id = filter_var(
+            $this->route('id'),
+            FILTER_VALIDATE_INT
+        ) ?: null;
+
         return [
-            'nombre' => [
-                $isUpdate ? 'sometimes' : 'required',
+            'name' => [
+                $required,
+                'required',
                 'string',
-                'max:50',
-                Rule::unique('roles', 'nombre')->ignore($rolId, 'id')
+                'max:100',
+                Rule::unique('roles', 'name')->ignore($id),
             ],
-            'descripcion' => [
+
+            'description' => [
                 'nullable',
                 'string',
-                'max:255'
-            ]
+            ],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'nombre.required' => 'El nombre es obligatorio.',
-            'nombre.string' => 'El nombre debe ser texto.',
-            'nombre.max' => 'El nombre no puede exceder los 50 caracteres.',
-            'nombre.unique' => 'Este nombre de rol ya está registrado.',
-            'descripcion.string' => 'La descripción debe ser texto.',
-            'descripcion.max' => 'La descripción no puede exceder los 255 caracteres.'
+            'name.required' => 'El campo nombre es obligatorio.',
+            'name.string' => 'El campo nombre debe ser texto.',
+            'name.unique' => 'El campo nombre ya está registrado.',
+            'name.max' => 'El campo nombre no puede exceder :max caracteres.',
+            'description.string' => 'El campo descripción debe ser texto.',
         ];
     }
 }

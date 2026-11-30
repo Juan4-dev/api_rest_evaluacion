@@ -12,6 +12,12 @@ class Proyecto extends Model
 
     protected $table = 'proyectos';
 
+    protected $primaryKey = 'id';
+
+    public $incrementing = true;
+
+    public $timestamps = true;
+
     protected $fillable = [
         'user_id',
         'codigo',
@@ -19,7 +25,7 @@ class Proyecto extends Model
         'descripcion',
         'fecha_inicio',
         'fecha_fin',
-        'estado'
+        'estado',
     ];
 
     public function usuario(): BelongsTo

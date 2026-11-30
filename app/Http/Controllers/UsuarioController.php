@@ -2,112 +2,113 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\UsuarioService;
 use App\Http\Requests\RequestUsuario;
+use App\Services\UsuarioService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class UsuarioController extends Controller
+class UsuarioController extends Controller implements HasMiddleware
 {
-    public function __construct(private UsuarioService $usuarioService)
+    public function __construct(private UsuarioService $usuarioService) {}
+
+    public static function middleware(): array
     {
+        return [
+            'auth:api',
+
+            new Middleware('permission:usuario.view', only: ['index', 'show']),
+            new Middleware('permission:usuario.create', only: ['store']),
+            new Middleware('permission:usuario.update', only: ['update']),
+            new Middleware('permission:usuario.delete', only: ['destroy']),
+        ];
     }
 
-    public function index()
+    public function index(): JsonResponse
     {
         $registros = $this->usuarioService->getAll();
+
         return response()->json([
-            'message'  => "Se listaron los usuarios correctamente",
+            'message' => 'Usuarios obtenidos correctamente.',
             'data' => $registros
         ], 200);
     }
 
-    public function store(RequestUsuario $request)
-    {
-        $registroUsuario = $this->usuarioService->create($request->validated());
-
-        return response()->json([
-            'message' => 'El rol se creó correctamente',
-            'datosRegistrados' => $registroUsuario
-        ], 201);
-    }
-
-    public function show(string $id)
+    public function show(int $id): JsonResponse
     {
         $registro = $this->usuarioService->getById($id);
 
-        if(!registro)
-        {
+        if (!$registro) {
             return response()->json([
-                'message' => ' no se encontró el registro con ese id'
+                'message' => 'Usuario no encontrado.'
             ], 404);
         }
 
         return response()->json([
-            'message' =>'se listó el registro correctamente',
-            'data'=>$registro
+            'message' => 'Usuario obtenido correctamente.',
+            'data' => $registro
         ], 200);
     }
 
-    public function update(RequestUsuario $request, string $id)
+    public function store(RequestUsuario $request): JsonResponse
     {
-        $registroActualizado = $this->usuarioService->update($id, $request->validated());
-        
-        if(!registroActualizado)
-        {
-            return response()->json([
-                'message' => ' no se encontró el registro con ese id'
-            ], 404);
-        }
+        $registro = $this->usuarioService->create(
+            $request->validated()
+        );
 
         return response()->json([
-            'message' =>'se actualizó el registro correctamente',
-            'data'=>$registroActualizado
-        ], 200);
+            'message' => 'Usuario creado correctamente.',
+            'data' => $registro
+        ], 201);
     }
 
-    public function destroy(string $id)
+    public function update(RequestUsuario $request, int $id): JsonResponse
     {
-        $validar = $this->usuarioService->delete($id);
-        
-        if(!validar)
-        {
+        $registro = $this->usuarioService->getById($id);
+
+        if (!$registro) {
             return response()->json([
-                'message' => ' no se encontró el registro con ese id'
+                'message' => 'Usuario no encontrado.'
             ], 404);
         }
 
-        return response()->json([
-            'message' =>'El rol se eliminó correctamente',
-        ], 200);
-    }
-    
-    public function findByCorreo(string $correo){
-        $registros = $this->$usuarioService->findByCorreo($correo);
-        
-        if(!validar)
-        {
-            return response()->json([
-                'message' => 'no se encontró el registro con ese correo '.$correo
-            ], 404);
-        }
+        $registroActualizado = $this->usuarioService->update(
+            $id,
+            $request->validated()
+        );
 
         return response()->json([
-            'message' =>'Se encontro el usuario con el correo '.$correo,
+            'message' => 'Usuario actualizado correctamente.',
+            'data' => $registroActualizado
         ], 200);
-
     }
-    public function findByName(string $name)
+
+    public function destroy(int $id): JsonResponse
     {
-        $registros = $this->usuarioService->findByName($name);
-        
-        if(!validar)
-        {
+        $registro = $this->usuarioService->getById($id);
+
+        if (!$registro) {
             return response()->json([
-                'message' => 'no se encontró el registro con ese nombre '.$name
+                'message' => 'Usuario no encontrado.'
             ], 404);
         }
 
+        if ((int) auth('api')->id() === $id) {
+            return response()->json([
+                'message' => 'No puedes eliminar tu propio usuario.'
+            ], 409);
+        }
+
+        if ($registro->proyectos()->exists()) {
+            return response()->json([
+                'message' => 'No se puede eliminar un usuario asociado a proyectos.'
+            ], 409);
+        }
+
+        $this->usuarioService->delete($id);
+
         return response()->json([
-            'message' =>'Se encontro el usuario con el nombre: '.$name,
+            'message' => 'Usuario eliminado correctamente.'
         ], 200);
     }
 }
