@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Proyecto extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $table = 'proyectos';
 
@@ -20,7 +20,7 @@ class Proyecto extends Model
     public $timestamps = true;
 
     protected $fillable = [
-        'user_id',
+        'usuario_id',
         'codigo',
         'nombre',
         'descripcion',
@@ -29,8 +29,16 @@ class Proyecto extends Model
         'estado',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'fecha_inicio' => 'date',
+            'fecha_fin' => 'date',
+        ];
+    }
+
     public function usuario(): BelongsTo
     {
-        return $this->belongsTo(Usuario::class, 'user_id');
+        return $this->belongsTo(Usuario::class, 'usuario_id');
     }
 }

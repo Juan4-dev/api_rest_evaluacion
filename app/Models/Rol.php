@@ -11,7 +11,7 @@ class Rol extends Model
 {
     use HasFactory;
 
-    protected $table = 'roles';
+    protected $table = 'rol';
 
     protected $primaryKey = 'id';
 
@@ -26,6 +26,6 @@ class Rol extends Model
 
     public function usuario(): HasMany
     {
-        return $this->hasMany(Usuario::class, 'role_id');
+        return $this->hasMany(Usuario::class, 'rol_id');
     }
 }

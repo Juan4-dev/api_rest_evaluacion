@@ -15,34 +15,34 @@ class RequestUsuario extends FormRequest
     public function rules(): array
     {
         $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
-        $usuarioId = $this->route('usuario') ?? $this->route('id');
+        $routeUsuario = $this->route('usuario') ?? $this->route('user') ?? $this->route('id');
+        $usuarioId = is_object($routeUsuario) ? $routeUsuario->getKey() : $routeUsuario;
 
         return [
             'rol_id' => [
                 $isUpdate ? 'sometimes' : 'required',
                 'integer',
-                'exists:roles,id'
+                'exists:rol,id',
             ],
 
             'name' => [
-                'required',
+                $isUpdate ? 'sometimes' : 'required',
                 'string',
-                'max:255'
+                'max:255',
             ],
 
             'email' => [
-                'required',
+                $isUpdate ? 'sometimes' : 'required',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($id)
+                Rule::unique('usuario', 'email')->ignore($usuarioId),
             ],
 
             'password' => [
                 $this->isMethod('POST') ? 'required' : 'sometimes',
-                'required',
                 'string',
                 'min:8',
-                'max:72'
+                'max:72',
             ],
         ];
     }
@@ -50,9 +50,9 @@ class RequestUsuario extends FormRequest
     public function messages(): array
     {
         return [
-            'role_id.required' => 'El rol es obligatorio.',
-            'role_id.integer' => 'El ID del rol debe ser un número entero.',
-            'role_id.exists' => 'El rol seleccionado no existe.',
+            'rol_id.required' => 'El rol es obligatorio.',
+            'rol_id.integer' => 'El ID del rol debe ser un número entero.',
+            'rol_id.exists' => 'El rol seleccionado no existe.',
 
             'name.required' => 'El nombre del usuario es obligatorio.',
             'name.string' => 'El nombre debe ser una cadena de texto.',

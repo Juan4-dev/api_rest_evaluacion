@@ -15,48 +15,49 @@ class RequestProyecto extends FormRequest
     public function rules(): array
     {
         $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
-        $proyectoId = $this->route('proyecto') ?? $this->route('id');
+        $routeProyecto = $this->route('proyecto') ?? $this->route('project') ?? $this->route('id');
+        $proyectoId = is_object($routeProyecto) ? $routeProyecto->getKey() : $routeProyecto;
 
         return [
-            'user_id' => [
+            'usuario_id' => [
                 $isUpdate ? 'sometimes' : 'required',
                 'integer',
-                'exists:users,id'
+                'exists:usuario,id',
             ],
 
             'codigo' => [
-                'required',
+                $isUpdate ? 'sometimes' : 'required',
                 'string',
                 'max:50',
-                Rule::unique('proyectos', 'codigo')->ignore($id)
+                Rule::unique('proyectos', 'codigo')->ignore($proyectoId),
             ],
 
             'nombre' => [
-                'required',
+                $isUpdate ? 'sometimes' : 'required',
                 'string',
-                'max:150'
+                'max:150',
             ],
 
             'descripcion' => [
                 'nullable',
-                'string'
+                'string',
             ],
 
             'fecha_inicio' => [
-                'required',
-                'date_format:Y-m-d'
+                $isUpdate ? 'sometimes' : 'required',
+                'date_format:Y-m-d',
             ],
 
             'fecha_fin' => [
                 'nullable',
                 'date_format:Y-m-d',
-                'after_or_equal:fecha_inicio'
+                'after_or_equal:fecha_inicio',
             ],
 
             'estado' => [
-                'required',
+                $isUpdate ? 'sometimes' : 'required',
                 'string',
-                'max:30'
+                'max:30',
             ],
         ];
     }
