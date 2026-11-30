@@ -14,11 +14,12 @@ class RequestUsuario extends FormRequest
 
     public function rules(): array
     {
-        $id = (int) $this->route('id');
+        $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
+        $usuarioId = $this->route('usuario') ?? $this->route('id');
 
         return [
-            'role_id' => [
-                'required',
+            'rol_id' => [
+                $isUpdate ? 'sometimes' : 'required',
                 'integer',
                 'exists:roles,id'
             ],

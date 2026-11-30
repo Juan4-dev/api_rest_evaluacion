@@ -14,22 +14,15 @@ class RequestRol extends FormRequest
 
     public function rules(): array
     {
-        $required = $this->isMethod('POST')
-            ? 'required'
-            : 'sometimes';
+    $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
+    $roleId = $this->route('role') ?? $this->route('id');
 
-        $id = filter_var(
-            $this->route('id'),
-            FILTER_VALIDATE_INT
-        ) ?: null;
-
-        return [
-            'name' => [
-                $required,
-                'required',
-                'string',
-                'max:100',
-                Rule::unique('roles', 'name')->ignore($id),
+    return [
+        'nombre' => [
+            $isUpdate ? 'sometimes' : 'required',
+            'string',
+            'max:50',
+            Rule::unique('roles', 'nombre')->ignore($roleId, 'id'),
             ],
 
             'description' => [

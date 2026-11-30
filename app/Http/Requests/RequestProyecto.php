@@ -14,11 +14,12 @@ class RequestProyecto extends FormRequest
 
     public function rules(): array
     {
-        $id = (int) $this->route('id');
+        $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
+        $proyectoId = $this->route('proyecto') ?? $this->route('id');
 
         return [
             'user_id' => [
-                'required',
+                $isUpdate ? 'sometimes' : 'required',
                 'integer',
                 'exists:users,id'
             ],

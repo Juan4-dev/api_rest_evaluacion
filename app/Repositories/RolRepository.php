@@ -1,6 +1,8 @@
 <?php
 
 namespace App\Repositories;
+
+use App\Interfaces\RolInterface;
 use App\Models\Rol;
 
 class RolRepository extends BaseRepository implements RolInterface
@@ -10,12 +12,10 @@ class RolRepository extends BaseRepository implements RolInterface
         parent::__construct($rol);
     }
 
-
     public function findByName(string $name)
     {
-        return $this->model->where("name", "LIKE", "%". $name. "%")->get();
-        
+        return $this->model
+            ->where('name', 'LIKE', '%' . $name . '%')
+            ->get();
     }
-
-    
 }

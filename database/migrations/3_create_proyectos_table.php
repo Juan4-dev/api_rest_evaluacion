@@ -9,21 +9,21 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('proyectos', function (Blueprint $table) {
-
             $table->id();
-            $table->foreignId('usuario_id')
-                ->constrained('usuario')
+
+            $table->foreignId('user_id')
+                ->constrained('users')
                 ->restrictOnDelete();
-            $table->string('codigo', 50)->unique();
-            $table->string('nombre', 150);
-            $table->text('descripcion')->nullable();
+
+            $table->string('codigo')->unique();
+            $table->string('nombre');
+            $table->text('descripcion');
             $table->date('fecha_inicio');
             $table->date('fecha_fin')->nullable();
-            $table->string('estado', 30);
-            
-            $table->softDeletes();
-            $table->timestamps();
+            $table->string('estado');
 
+            $table->timestamps();
+            $table->softDeletes();
         });
     }
 
