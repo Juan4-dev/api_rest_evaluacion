@@ -35,8 +35,8 @@ class BaseRepository implements BaseInterface
     }
 
 
-     public function update(int $id, array $data)
-     {
+    public function update(int $id, array $data)
+    {
         $registro = $this->model->find($id);
 
         if(!$registro)
@@ -47,7 +47,7 @@ class BaseRepository implements BaseInterface
         $registro->update($data);
 
         return $registro->fresh();
-     }
+    }
 
     public function delete(int $id)
     {

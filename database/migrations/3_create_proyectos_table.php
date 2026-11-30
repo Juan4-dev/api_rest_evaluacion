@@ -12,8 +12,8 @@ return new class extends Migration
 
             $table->id();
             $table->foreignId('usuario_id')
-                  ->constrained('usuario')
-                  ->restrictOnDelete();
+                ->constrained('usuario')
+                ->restrictOnDelete();
             $table->string('codigo', 50)->unique();
             $table->string('nombre', 150);
             $table->text('descripcion')->nullable();

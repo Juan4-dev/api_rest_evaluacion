@@ -1,22 +1,20 @@
 <?php
- 
+
 namespace App\Http\Requests;
- 
+
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
- 
+
 class RequestRol extends FormRequest
 {
     public function authorize(): bool
     {
         return true;
     }
- 
     public function rules(): array
     {
         $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
         $rolId = $this->route('rol') ?? $this->route('id'); 
- 
         return [
             'nombre' => [
                 $isUpdate ? 'sometimes' : 'required',
@@ -31,7 +29,7 @@ class RequestRol extends FormRequest
             ]
         ];
     }
- 
+
     public function messages(): array
     {
         return [
