@@ -1,29 +1,28 @@
 <?php
+
 namespace App\Repositories;
+
+use App\Interfaces\ProyectoInterface;
+use App\Models\Proyecto;
 
 class ProyectoRepository extends BaseRepository implements ProyectoInterface
 {
-    public function __construct(Usuario $usuario){
-        parent::__construct($usuario);
-    }
-    public function findByCode(int $code)
+    public function __construct(Proyecto $proyecto)
     {
-        $registro = $this->model->where("code","LIKE","%", $code,"%")->get();  
-        if(isEmpty($registro))
-        {
-            return null;
-        }
-        return $registro;
+        parent::__construct($proyecto);
     }
+
+    public function findByCode(string $code)
+    {
+        return $this->model
+            ->where('codigo', 'LIKE', '%' . $code . '%')
+            ->get();
+    }
+
     public function findByName(string $name)
     {
-        $registro = $this->model->where("name","LIKE", "%",$name,"%")->get();  
-        if(isEmpty($registro))
-        {
-            return null;
-        }
-        return $registro;    
+        return $this->model
+            ->where('nombre', 'LIKE', '%' . $name . '%')
+            ->get();
     }
 }
-
-

@@ -6,30 +6,29 @@ use App\Interfaces\RolInterface;
 
 class RolService
 {
-    protected RolInterface $rolRepository;
+    public function __construct(
+        private RolInterface $rolRepository
+    ) {}
 
-    public function __construct(RolInterface $rolRepository)
+    public function getAll()
     {
-        $this->rolRepository = $rolRepository;
+        return $this->rolRepository->getAll();
     }
 
-     public function getAll(){
-        return $this->rolRepository->getAll();  
-    }
-
-    public function getById(int $id){
-        return $this->rolRepository->getById($id);  
+    public function getById(int $id)
+    {
+        return $this->rolRepository->getById($id);
     }
 
     public function create(array $data)
     {
-        return $this->rolRepository->create($data); 
+        return $this->rolRepository->create($data);
     }
 
     public function update(int $id, array $data)
-     {
-       return $this->rolRepository->update($id, $data);
-     }
+    {
+        return $this->rolRepository->update($id, $data);
+    }
 
     public function delete(int $id)
     {
@@ -39,7 +38,5 @@ class RolService
     public function findByName(string $name)
     {
         return $this->rolRepository->findByName($name);
-        
     }
-
 }

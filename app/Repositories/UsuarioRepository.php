@@ -1,27 +1,28 @@
 <?php
+
 namespace App\Repositories;
+
+use App\Interfaces\UsuarioInterface;
+use App\Models\Usuario;
 
 class UsuarioRepository extends BaseRepository implements UsuarioInterface
 {
-    public function __construct(Usuario $usuario){
+    public function __construct(Usuario $usuario)
+    {
         parent::__construct($usuario);
     }
-    public function findByEmail(string $Email)
+
+    public function findByEmail(string $email)
     {
-        $registro = $this->model->where("email","LIKE","%", $email,"%")->get();  
-        if(isEmpty($registro))
-        {
-            return null;
-        }
-        return $registro;
+        return $this->model
+            ->where('email', 'LIKE', '%' . $email . '%')
+            ->get();
     }
+
     public function findByName(string $name)
     {
-        $registro = $this->model->where("name","LIKE", "%",$name,"%")->get();  
-        if(isEmpty($registro))
-        {
-            return null;
-        }
-        return $registro;    
+        return $this->model
+            ->where('name', 'LIKE', '%' . $name . '%')
+            ->get();
     }
 }
